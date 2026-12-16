@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KylesWilliams/imperial-devkit/actions/workflows/lua.yml/badge.svg?branch=main)](https://github.com/KylesWilliams/imperial-devkit/actions/workflows/lua.yml)
 
-**Development preview · v0.1.0 · MIT · Garry's Mod / GLua**
+**Development preview · v0.2.0 · MIT · Garry's Mod / GLua**
 
 An independent developer diagnostics addon. Identify expensive code paths in custom addons without modifying global hooks, intercepting network messages, or requiring a proprietary gamemode.
 
@@ -54,3 +54,7 @@ Companion standalone projects:
 - [imperial-ui](https://github.com/KylesWilliams/imperial-ui)
 
 See [TESTING.md](TESTING.md) for verified CI results and outstanding engine acceptance tests. These libraries do not require or include the private Imperial game server.
+
+## Explicit network and entity diagnostics
+
+When instrumentation is enabled, call `ImperialDevKit.RecordNetwork("send", "my_addon.event", 128)` or `RecordNetwork("receive", name, bits)` from your own code. `bits` is the caller-supplied payload length, not wire bandwidth. `NetworkSnapshot()` returns per-direction/channel message counts, total and peak payload bits (maximum 256 rows). The server console commands `imperial_devkit_network` and `imperial_devkit_network_reset` report and clear these counters. `imperial_devkit_entities` lists the 50 most common entity classes; it does not expose entity internals. There is no automatic interception, packet content capture or per-player tracking. Game verification remains pending.
