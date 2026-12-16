@@ -1,7 +1,7 @@
 -- Explicit opt-in instrumentation. Never replaces global hooks or net functions.
 ImperialDevKit = ImperialDevKit or {}
 local D = ImperialDevKit
-D.Version = "0.2.0"
+D.Version = "0.3.0"
 D.Enabled = D.Enabled or false
 D.Metrics = D.Metrics or {}
 local maxLabels = 256
@@ -114,4 +114,31 @@ function D.EntityCounts(entities, getClass)
         return a.count>b.count
     end)
     return rows
+end
+
+-- Fixed-capacity ring of numeric observations. No per-frame allocation after filling.
+function D.NewSampleWindow(capacity)
+    assert(type(capacity)=="number" and capacity%1==0 and capacity>=1 and capacity<=2048,"invalid sample capacity")
+    local values,nextIndex,count={},1,0
+    local window={}
+    function window:push(value)
+        if type(value)~="number" or value~=value or value<0 or value==math.huge then return false end
+        values[nextIndex]=value
+        nextIndex=nextIndex%capacity+1
+        count=math.min(count+1,capacity)
+        return true
+    end
+    function window:reset()
+        values,nextIndex,count={},1,0
+    end
+    function window:summary()
+        if count==0 then return {count=0} end
+        local sorted,total={},0
+        for i=1,count do sorted[i]=values[i]; total=total+values[i] end
+        table.sort(sorted)
+        local function percentile(p) return sorted[math.max(1,math.ceil(count*p))] end
+        return {count=count,mean=total/count,min=sorted[1],max=sorted[count],
+            p50=percentile(0.50),p95=percentile(0.95),p99=percentile(0.99)}
+    end
+    return window
 end
