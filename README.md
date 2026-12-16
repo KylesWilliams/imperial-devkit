@@ -1,5 +1,7 @@
 # Imperial DevKit
 
+[![CI](https://github.com/KylesWilliams/imperial-devkit/actions/workflows/lua.yml/badge.svg?branch=main)](https://github.com/KylesWilliams/imperial-devkit/actions/workflows/lua.yml)
+
 **Development preview · v0.1.0 · MIT · Garry's Mod / GLua**
 
 An independent developer diagnostics addon. Identify expensive code paths in custom addons without modifying global hooks, intercepting network messages, or requiring a proprietary gamemode.
@@ -44,3 +46,11 @@ Disabled by default. Server reporting is restricted to the server console; the c
 Run `lua5.1 tests/test_metrics.lua` for mocked instrumentation tests. In-game UI and dedicated-server performance are not verified; test on a staging server before production use.
 
 Independent community project, not affiliated with Facepunch. No Imperial Medieval server code is included.
+
+## Imperial Open Source
+
+Companion standalone projects:
+- [imperial-model-tools](https://github.com/KylesWilliams/imperial-model-tools)
+- [imperial-ui](https://github.com/KylesWilliams/imperial-ui)
+
+See [TESTING.md](TESTING.md) for verified CI results and outstanding engine acceptance tests. These libraries do not require or include the private Imperial game server.
