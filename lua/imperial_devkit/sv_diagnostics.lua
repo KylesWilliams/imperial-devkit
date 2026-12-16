@@ -25,3 +25,18 @@ concommand.Add("imperial_devkit_hooks", consoleOnly(function()
     for _, row in ipairs(D.CountHooks()) do print(row.event .. ": " .. row.count) end
 end))
 concommand.Add("imperial_devkit_reset", consoleOnly(function() D.Reset() end))
+
+concommand.Add("imperial_devkit_network", consoleOnly(function()
+    for _,row in ipairs(D.NetworkSnapshot()) do
+        print(string.format("%s %s messages=%d payload_bits=%d peak_bits=%d",row.direction,row.name,row.messages,row.bits,row.peak))
+    end
+end))
+concommand.Add("imperial_devkit_network_reset",consoleOnly(function() D.ResetNetwork() end))
+concommand.Add("imperial_devkit_entities",consoleOnly(function()
+    local rows=D.EntityCounts(ents.GetAll(),function(e)
+        if IsValid(e) then return e:GetClass() end
+    end)
+    for i=1,math.min(#rows,50) do
+        print(string.format("%s: %d",rows[i].class,rows[i].count))
+    end
+end))
