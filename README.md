@@ -1,0 +1,46 @@
+# Imperial DevKit
+
+**Development preview · v0.1.0 · MIT · Garry's Mod / GLua**
+
+An independent developer diagnostics addon. Identify expensive code paths in custom addons without modifying global hooks, intercepting network messages, or requiring a proprietary gamemode.
+
+## Installation
+
+Copy the repository into `garrysmod/addons/imperial-devkit/` so `lua/autorun/imperial_devkit.lua` is inside it. Restart the game/server. No external dependencies.
+
+## Commands
+
+| Command | Context | Purpose |
+|---|---|---|
+| `imperial_devkit_enabled 1` | Server console | Enable server instrumentation (default 0) |
+| `imperial_devkit_report` | Server console | Print map, player/entity count, memory and timed metrics |
+| `imperial_devkit_hooks` | Server console | Count registered handlers per hook event |
+| `imperial_devkit_reset` | Server console | Reset server counters |
+| `imperial_devkit_client_enabled 1` | Client console | Enable local instrumentation (default 0) |
+| `imperial_devkit` | Client console | Open local metrics panel |
+
+## API
+
+```lua
+local D = ImperialDevKit
+local function expensiveWork(n)
+    local total = 0
+    for i = 1, n do total = total + i end
+    return total
+end
+local result = D.Measure("example.sum", expensiveWork, 5000)
+local timed = D.Wrap("example.wrapped", expensiveWork)
+print(timed(100))
+```
+
+Measure forwards arguments and return values, including nils. When enabled, it records elapsed time and failures; errors are rethrown. Wrap returns a reusable function. Record(label, seconds, failed) accepts manually collected timings; Snapshot() returns rows sorted by cumulative time. Reset() clears metrics in the current Lua realm. Use static, non-sensitive labels. Maximum 256 distinct labels per realm.
+
+## Safety and scope
+
+Disabled by default. Server reporting is restricted to the server console; the client panel shows local data only. No telemetry or outbound connections. Only explicitly instrumented functions are timed; this is not an engine-wide profiler or network packet analyzer. Profiling adds overhead and is intended for non-yielding callbacks.
+
+## Tests and status
+
+Run `lua5.1 tests/test_metrics.lua` for mocked instrumentation tests. In-game UI and dedicated-server performance are not verified; test on a staging server before production use.
+
+Independent community project, not affiliated with Facepunch. No Imperial Medieval server code is included.
