@@ -1,7 +1,7 @@
 -- Explicit opt-in instrumentation. Never replaces global hooks or net functions.
 ImperialDevKit = ImperialDevKit or {}
 local D = ImperialDevKit
-D.Version = "0.1.0"
+D.Version = "0.2.0"
 D.Enabled = D.Enabled or false
 D.Metrics = D.Metrics or {}
 local maxLabels = 256
@@ -62,5 +62,56 @@ function D.CountHooks()
         rows[#rows + 1] = {event = tostring(event), count = count}
     end
     table.sort(rows, function(a,b) return a.event < b.event end)
+    return rows
+end
+
+-- Opt-in metadata counters only: no packet contents or player identifiers.
+D.NetworkMetrics = D.NetworkMetrics or {}
+function D.ResetNetwork() D.NetworkMetrics = {} end
+function D.RecordNetwork(direction, name, bits)
+    if not D.Enabled then return false end
+    if direction~="send" and direction~="receive" then return false end
+    if type(name)~="string" or #name<1 or #name>96 then return false end
+    if type(bits)~="number" or bits~=bits or bits<0 or bits>1048576 or bits%1~=0 then return false end
+    local key=direction..":"..name
+    local row=D.NetworkMetrics[key]
+    if not row then
+        local count=0
+        for _ in pairs(D.NetworkMetrics) do count=count+1 end
+        if count>=256 then return false end
+        row={direction=direction,name=name,messages=0,bits=0,peak=0}
+        D.NetworkMetrics[key]=row
+    end
+    row.messages=row.messages+1
+    row.bits=row.bits+bits
+    row.peak=math.max(row.peak,bits)
+    return true
+end
+function D.NetworkSnapshot()
+    local rows={}
+    for _,r in pairs(D.NetworkMetrics) do
+        rows[#rows+1]={direction=r.direction,name=r.name,messages=r.messages,bits=r.bits,peak=r.peak}
+    end
+    table.sort(rows,function(a,b)
+        if a.bits~=b.bits then return a.bits>b.bits end
+        if a.direction~=b.direction then return a.direction<b.direction end
+        return a.name<b.name
+    end)
+    return rows
+end
+
+-- Aggregate public engine class names; no arbitrary entity table inspection.
+function D.EntityCounts(entities, getClass)
+    assert(type(entities)=="table" and type(getClass)=="function","expected entity list and class reader")
+    local counts,rows={},{}
+    for _,entity in ipairs(entities) do
+        local class=getClass(entity)
+        if type(class)=="string" and #class>0 then counts[class]=(counts[class] or 0)+1 end
+    end
+    for class,count in pairs(counts) do rows[#rows+1]={class=class,count=count} end
+    table.sort(rows,function(a,b)
+        if a.count==b.count then return a.class<b.class end
+        return a.count>b.count
+    end)
     return rows
 end
